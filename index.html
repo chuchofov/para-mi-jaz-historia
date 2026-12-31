@@ -56,7 +56,7 @@
       <h2>Marca cada palabra</h2>
       <p id="sync-instruction">Pulsa iniciar y toca la pantalla justo cuando escuches cada palabra.</p>
       <div class="sync-progress"><span id="sync-count">0 / 0</span><span id="sync-next">Preparado</span></div>
-      <div class="sync-actions">
+      <label class="sync-output-label" for="desfase-control">DESFASE (segundos)</label><input id="desfase-control" type="number" step="0.01" value="0" inputmode="decimal" aria-label="Desfase en segundos"><div class="sync-actions">
         <button type="button" id="sync-start">Iniciar marcación</button>
         <button type="button" id="sync-undo">Borrar última</button>
         <button type="button" id="sync-reset">Reiniciar</button>
