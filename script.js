@@ -25,7 +25,7 @@ function buildWordTimes(){
    const start=Number(LINE_TIMES[lineIndex]);
    const next=Number(LINE_TIMES[lineIndex+1]);
    const end=Number.isFinite(next)?next:60.1;
-   const weights=words.map(w=>Math.max(1,w.replace(/[^\\p{L}\\p{N}]/gu,"").length));
+   const weights=words.map(w=>Math.max(1,w.replace(/[^\p{L}\p{N}]/gu,"").length));
    const total=weights.reduce((a,b)=>a+b,0)||1;
    let elapsed=0;
    words.forEach((word,i)=>{
@@ -55,6 +55,7 @@ const effectWords=[
 ];
 function plainWords(text){return text.replace(/<[^>]*>/g," ").match(/[^\s]+/g)||[]}
 const allWords=lyrics.flatMap((line,lineIndex)=>plainWords(line.text).map((word,localIndex)=>({word:word.replace(/[.,!?…;:'"“”‘’]/g,""),lineIndex,localIndex})));
+WORD_TIMES = buildWordTimes();
 function stars(){const box=$("stars");for(let i=0;i<58;i++){const s=document.createElement("i");s.className="star";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*82+"%";s.style.opacity=.15+Math.random()*.55;s.style.animationDelay=Math.random()*4+"s";box.appendChild(s)}}
 function triggerWordEffect(text){
  const plain=text.replace(/<[^>]*>/g," ").toLowerCase();
