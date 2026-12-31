@@ -175,3 +175,31 @@ html,body{background:#f7e9dc;color:#49383b}
 @keyframes dawnFlash{0%{opacity:0}25%{opacity:.95}100%{opacity:0}}
 @media(max-height:700px){.impact-word{top:38%;font-size:clamp(48px,13vw,72px)}.edit.has-word .lyrics{top:68%}}
 @media(prefers-reduced-motion:reduce){.edit-fx *,.edit.screen-hit{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* Edición de alto impacto y calibración palabra por palabra. */
+.lyric-word{display:inline-block;position:relative;transition:transform .12s ease,color .12s ease,text-shadow .12s ease}
+.lyric-word.word-now{color:#fff;font-size:1.13em;transform:scale(1.08);text-shadow:0 0 14px #e85c85,0 0 34px #e85c85;z-index:2}
+.lyrics h1{font-size:clamp(34px,9.4vw,52px);line-height:1.16;letter-spacing:-1.1px}
+.edit.has-word .lyrics h1{animation:lyricImpact .42s cubic-bezier(.16,.85,.25,1) both}
+.edit.fx-fire .centerpiece{filter:drop-shadow(0 0 28px #ff5b27);transform:translateX(-50%) scale(1.17)}
+.edit.fx-love .heart{color:#ec527d;text-shadow:0 0 28px #ff4c8d,0 0 65px #ff8db4}
+.edit.fx-fear .backdrop{filter:brightness(.58) saturate(.65)}
+.edit.fx-fear .lyrics h1{animation:fearJolt .38s ease-out both}
+.edit.fx-beats .centerpiece{filter:drop-shadow(0 0 32px #e84e86)}
+.edit.fx-hurt .edit-fx{filter:hue-rotate(165deg)}
+.edit.fx-dawn .moon{box-shadow:0 0 70px #fff8d9,0 0 150px #fff}
+@keyframes lyricImpact{0%{opacity:0;transform:scale(.78) translateY(14px);filter:blur(5px)}65%{opacity:1;transform:scale(1.08) translateY(-2px);filter:blur(0)}100%{transform:scale(1)}}
+@keyframes fearJolt{0%{transform:translateX(-5px)}30%{transform:translateX(5px)}60%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+.sync-panel{position:absolute;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#f7e9dcdd;backdrop-filter:blur(15px);color:#49383b}
+.sync-panel[hidden]{display:none}
+.sync-card{width:min(100%,420px);border:1px solid #fff9;border-radius:24px;padding:24px 20px;background:linear-gradient(145deg,#fff7ed,#f2d8d5 65%,#dce9e5);box-shadow:0 18px 65px #73535a30;text-align:center}
+.sync-kicker{font-size:9px;letter-spacing:2px;color:#a36f70}
+.sync-card h2{font:700 30px "Playfair Display",serif;margin:10px 0;color:#59454a}
+.sync-card>p:not(.sync-kicker){font-size:13px;line-height:1.55;color:#80696a}
+.sync-progress{display:flex;justify-content:space-between;gap:12px;margin:20px 0;padding:12px;border-radius:12px;background:#fff9ed;color:#59454a;font-size:12px}
+.sync-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sync-actions button{border:0;border-radius:30px;padding:12px 8px;background:linear-gradient(110deg,#f4c3ad,#e7b6bd 55%,#c5d9d8);color:#59454a;font:700 11px "DM Sans",sans-serif}
+.sync-help{font-size:11px!important}
+#sync-status{min-height:18px;color:#b34f6a!important;font-weight:700}
+@media(max-height:680px){.sync-card{padding:15px}.sync-card h2{font-size:25px}.sync-card>p:not(.sync-kicker){margin:8px 0}.sync-progress{margin:10px 0}}
+@media(prefers-reduced-motion:reduce){.lyric-word,.lyric-word.word-now{transition:none}}
