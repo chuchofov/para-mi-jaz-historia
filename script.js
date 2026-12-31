@@ -114,7 +114,7 @@ function updateSyncUI(){
  if(!syncMode)return;
  $("sync-count").textContent=marked.length+" / "+allWords.length;
  $("sync-next").textContent=allWords[wordIndex]?.word||"¡Todas marcadas!";
- $("sync-status").textContent=audio.paused?"Audio en pausa · puedes continuar":"Escuchando · toca al cantar la palabra";
+
  $("sync-start").textContent=started?(audio.paused?"Continuar canción":"Pausar canción"):"Iniciar marcación";
 }
 function recordTap(){
