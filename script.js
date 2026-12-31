@@ -111,6 +111,9 @@ function updateWordHighlight(t){
 }
 function syncFrame(){
  const t=audio.currentTime||0;
+ const edit=$("edit");
+ edit.classList.toggle("romance-embrace",!syncMode&&t>=55.4&&t<58.2);
+ edit.classList.toggle("romance-kiss",!syncMode&&t>=58.2);
  $("meter").style.width=Math.min(100,t/60*100)+"%";
  $("time").textContent="00:"+String(Math.min(59,Math.floor(t))).padStart(2,"0");
  if(syncMode){return}
