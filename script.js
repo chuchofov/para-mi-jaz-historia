@@ -30,17 +30,18 @@ const effectWords=[
 ];
 function triggerWordEffect(text){
  const plain=text.replace(/<[^>]*>/g," ").toLowerCase();
- const match=effectWords.find(x=>new RegExp("(^|[^a-záéíóúñ])"+x.key+"([^a-záéíóúñ]|$)","i").test(plain));
+ const matches=effectWords.filter(x=>new RegExp("(^|[^a-záéíóúñ])"+x.key+"([^a-záéíóúñ]|$)","i").test(plain));
+ const match=matches[0];
  const root=$("edit"),fx=$("edit-fx"),word=$("impact-word"),hearts=$("burst-hearts");
  root.classList.remove("has-word","fx-fire","fx-beats","fx-love","fx-laugh","fx-fear","fx-hurt","fx-dawn","screen-hit");
  if(!match){fx.classList.remove("active");word.textContent="";return}
  void root.offsetWidth;
- root.classList.add("has-word","fx-"+match.cls);
- if(match.cls==="beats")root.classList.add("screen-hit");
+ root.classList.add("has-word",...matches.map(x=>"fx-"+x.cls));
+ if(matches.some(x=>x.cls==="beats"))root.classList.add("screen-hit");
  word.textContent=match.label;
  fx.classList.remove("active");void fx.offsetWidth;fx.classList.add("active");
  hearts.innerHTML="";
- if(match.cls==="love"){
+ if(matches.some(x=>x.cls==="love")){
    for(let n=0;n<12;n++){const heart=document.createElement("span");heart.textContent="♥";heart.style.setProperty("--angle",(n*30)+"deg");heart.style.setProperty("--delay",(n%4)*.08+"s");hearts.appendChild(heart)}
  }
 }
