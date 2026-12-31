@@ -1,0 +1,20 @@
+const scenes=[
+{tag:"CAPÍTULO 01 · CASUALIDADES",eyebrow:"A veces, sin buscarlo…",title:"el universo<br><em>te sorprende.</em>",copy:"Y entre tantos días normales, aparece alguien que hace que uno se detenga un ratito.",symbol:"✦"},
+{tag:"CAPÍTULO 02 · UNA SONRISA",eyebrow:"Y de pronto…",title:"hay alguien que<br><em>cambia el día.</em>",copy:"No hace falta que pase algo extraordinario. A veces basta un mensaje, una plática o simplemente saber de esa persona.",symbol:"☾"},
+{tag:"CAPÍTULO 03 · SIN PLANEARLO",eyebrow:"Así, poquito a poquito…",title:"te vuelves parte<br><em>de mis pensamientos.</em>",copy:"Me gusta conocerte, descubrir cómo eres y encontrar nuevas razones para sonreír cuando hablamos.",symbol:"♡"},
+{tag:"CAPÍTULO 04 · LO QUE YA SABES",eyebrow:"No es ningún secreto…",title:"ya sabes que<br><em>me gustas, Jaz.</em>",copy:"Y no quería esconderlo detrás de una historia. Solo quería encontrar una forma distinta y bonita de decírtelo.",symbol:"✧"},
+{tag:"CAPÍTULO 05 · A TU RITMO",eyebrow:"Sin presión, de verdad…",title:"lo bonito también<br><em>lleva su tiempo.</em>",copy:"No espero respuestas perfectas ni promesas. Me basta con que podamos seguir conociéndonos, siendo nosotros.",symbol:"∞"},
+{tag:"CAPÍTULO 06 · UN DESEO",eyebrow:"Si pudiera pedir algo…",title:"sería más momentos<br><em>contigo.</em>",copy:"Más conversaciones, más risas y la oportunidad de crear recuerdos que todavía no existen.",symbol:"☄"}
+];
+const duration=60000,sceneLength=10000;let elapsed=0,last=0,paused=false,finished=false,raf=0;
+const $=id=>document.getElementById(id),stage=$("stage"),progress=$("progress"),counter=$("counter");
+function makeStars(){const box=$("stars");for(let i=0;i<75;i++){const s=document.createElement("i");s.className="star-dot";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*75+"%";s.style.animationDelay=Math.random()*4+"s";s.style.opacity=(.25+Math.random()*.7).toFixed(2);box.appendChild(s)}}
+function showScene(index){const s=scenes[index];$("tag").textContent=s.tag;$("eyebrow").textContent=s.eyebrow;$("headline").innerHTML=s.title;$("copy").textContent=s.copy;$("visual").querySelector(".spark").textContent=s.symbol;const story=$("story");story.style.animation="none";void story.offsetWidth;story.style.animation="arrive .8s both";$("hint").textContent=index===5?"YA CASI LLEGAMOS…":"QUÉDATE UN MINUTO ✨"}
+function format(ms){const sec=Math.floor(ms/1000);return "00:"+String(sec).padStart(2,"0")}
+function finish(){finished=true;paused=true;cancelAnimationFrame(raf);progress.style.width="100%";counter.textContent="01:00 / 01:00";$("ending").hidden=false;$("pause").textContent="Pausar";$("next").textContent="Ver final"}
+function tick(now){if(paused||finished)return;if(!last)last=now;elapsed+=Math.min(now-last,100);last=now;const pct=Math.min(elapsed/duration*100,100);progress.style.width=pct+"%";counter.textContent=format(elapsed)+" / 01:00";const index=Math.min(Math.floor(elapsed/sceneLength),5);if(index!==current){current=index;showScene(index)}if(elapsed>=duration){finish();return}raf=requestAnimationFrame(tick)}
+let current=0;function start(){last=0;paused=false;$("pause").textContent="Pausar";raf=requestAnimationFrame(tick)}
+$("pause").addEventListener("click",()=>{if(finished)return;paused=!paused;if(paused){cancelAnimationFrame(raf);$("pause").textContent="Reanudar"}else{last=0;$("pause").textContent="Pausar";raf=requestAnimationFrame(tick)}});
+$("next").addEventListener("click",()=>{if(finished){$("ending").hidden=false;return}elapsed=Math.min(duration,Math.floor(elapsed/sceneLength+1)*sceneLength);const index=Math.min(Math.floor(elapsed/sceneLength),5);if(index!==current){current=index;showScene(index)}if(elapsed>=duration){finish();return}progress.style.width=elapsed/duration*100+"%";counter.textContent=format(elapsed)+" / 01:00";last=0});
+$("again").addEventListener("click",()=>{elapsed=0;current=0;finished=false;$("ending").hidden=true;progress.style.width="0%";counter.textContent="00:00 / 01:00";showScene(0);start()});
+makeStars();showScene(0);start();
