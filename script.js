@@ -1,8 +1,8 @@
 const lyrics=[
  {at:0,end:5.1,text:"No sé qué vaya a pasar<br>con esto que tenemos",scene:"uncertain"},
- {at:5.1,end:10.3,text:"De mí quieres más, lo sé,<br>pero no me atrevo",scene:"hesitate"},
- {at:10.3,end:13.8,text:"Me quiero lanzar<br><em>en tu fuego</em>",scene:"flame"},
- {at:13.8,end:17.7,text:"Enséñame<br><em>a amar de nuevo</em>",scene:"warmth"},
+ {at:5.1,end:12,text:"De mí quieres más, lo sé,<br>pero no me atrevo",scene:"hesitate"},
+ {at:12,end:16,text:"Me quiero lanzar<br><em>en tu fuego</em>",scene:"flame"},
+ {at:16,end:17.7,text:"Enséñame<br><em>a amar de nuevo</em>",scene:"warmth"},
  {at:17.7,end:21.2,text:"Mejor que antes,<br>que yo te sigo",scene:"follow"},
  {at:21.2,end:26.2,text:"Siento tus latidos,<br><em>se quita el vestido</em>",scene:"heartbeat"},
  {at:26.2,end:30.5,text:"Yo fijamente<br><em>la miro</em>",scene:"gaze"},
