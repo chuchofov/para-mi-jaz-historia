@@ -203,3 +203,8 @@ html,body{background:#f7e9dc;color:#49383b}
 #sync-status{min-height:18px;color:#b34f6a!important;font-weight:700}
 @media(max-height:680px){.sync-card{padding:15px}.sync-card h2{font-size:25px}.sync-card>p:not(.sync-kicker){margin:8px 0}.sync-progress{margin:10px 0}}
 @media(prefers-reduced-motion:reduce){.lyric-word,.lyric-word.word-now{transition:none}}
+
+.sync-output-label{display:block;text-align:left;margin:12px 0 6px;font-size:10px;letter-spacing:.4px;color:#80696a}
+#sync-output{display:block;width:100%;height:118px;resize:vertical;border:1px solid #e4c6c7;border-radius:12px;padding:10px;background:#fffaf3;color:#59454a;font:10px/1.45 ui-monospace,monospace;user-select:text}
+.sync-copy-button{width:100%;margin-top:8px;border:0;border-radius:24px;padding:12px;background:#8f5268;color:white;font-weight:800}
+.sync-card{max-height:92svh;overflow:auto}
