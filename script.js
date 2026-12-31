@@ -94,7 +94,7 @@ function syncFrame(){
  const t=audio.currentTime||0;
  $("meter").style.width=Math.min(100,t/60*100)+"%";
  $("time").textContent="00:"+String(Math.min(59,Math.floor(t))).padStart(2,"0");
- if(syncMode){updateSyncUI();return}
+ if(syncMode){return}
  if(WORD_TIMES.length>=allWords.length){
    let global=-1;
    for(let i=0;i<WORD_TIMES.length;i++){
