@@ -117,7 +117,7 @@ function syncFrame(){
  if(WORD_TIMES.length>=allWords.length){
    let global=-1;
    for(let i=0;i<WORD_TIMES.length;i++){
-     if(t>=Number(WORD_TIMES[i].at)+AJUSTE)global=i;else break;
+     if(t>=Number(WORD_TIMES[i].at)+DESFASE)global=i;else break;
    }
    const lineIndex=global>=0?allWords[global].lineIndex:-1;
    if(lineIndex!==active)showLyric(lineIndex);
