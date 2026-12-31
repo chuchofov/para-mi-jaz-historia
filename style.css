@@ -210,3 +210,5 @@ html,body{background:#f7e9dc;color:#49383b}
 .sync-card{max-height:92svh;overflow:auto}
 
 .lyric-word.word-future{opacity:0;transform:translateY(9px) scale(.94);filter:blur(2px)}.lyric-word.word-past{opacity:.9;filter:none}.lyric-word.word-now{opacity:1;filter:none}
+
+#desfase-control{display:block;width:100%;margin:0 0 12px;padding:11px 13px;border:1px solid #e4c6c7;border-radius:12px;background:#fffaf3;color:#59454a;font:700 14px "DM Sans",sans-serif;text-align:center}
