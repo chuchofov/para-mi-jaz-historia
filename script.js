@@ -15,9 +15,27 @@ const lyrics=[
  {at:57.1,end:60.1,text:"la he pasado mal,<br><em>de mal en peor.</em>",scene:"storm"}
 ];
 
-// Ajuste global en segundos. Negativo = adelanta la aparición.
-const AJUSTE = -0.15;
-const WORD_TIMES = Array.isArray(window.JAZ_WORD_TIMES) ? window.JAZ_WORD_TIMES : [];
+// DESFASE global en segundos: positivo retrasa, negativo adelanta.
+let DESFASE = 0;
+const LINE_TIMES = Array.isArray(window.JAZ_LINE_TIMES) ? window.JAZ_LINE_TIMES : [];
+function buildWordTimes(){
+ const result=[];
+ lyrics.forEach((line,lineIndex)=>{
+   const words=plainWords(line.text);
+   const start=Number(LINE_TIMES[lineIndex]);
+   const next=Number(LINE_TIMES[lineIndex+1]);
+   const end=Number.isFinite(next)?next:(Number.isFinite(audio.duration)&&audio.duration>start?audio.duration:60.1);
+   const weights=words.map(w=>Math.max(1,w.replace(/[^\\p{L}\\p{N}]/gu,"").length));
+   const total=weights.reduce((a,b)=>a+b,0)||1;
+   let elapsed=0;
+   words.forEach((word,i)=>{
+     result.push({word:word.replace(/[.,!?…;:'"“”‘’]/g,""),at:start+(end-start)*(elapsed/total)});
+     elapsed+=weights[i];
+   });
+ });
+ return result;
+}
+let WORD_TIMES = buildWordTimes();
 const STORAGE_KEY = "jaz_word_sync_v1";
 const params = new URLSearchParams(location.search);
 const syncMode = params.has("sync");
@@ -84,8 +102,8 @@ function updateWordHighlight(t){
  const lineStart=lyrics.slice(0,active).reduce((n,x)=>n+plainWords(x.text).length,0);
  let global=-1;
  for(let i=0;i<WORD_TIMES.length;i++){
-   if(Number.isFinite(Number(WORD_TIMES[i]?.at))&&t>=Number(WORD_TIMES[i].at)+AJUSTE)global=i;
-   else if(Number(WORD_TIMES[i]?.at)>t-AJUSTE)break;
+   if(Number.isFinite(Number(WORD_TIMES[i]?.at))&&t>=Number(WORD_TIMES[i].at)+DESFASE)global=i;
+   else if(Number(WORD_TIMES[i]?.at)>t-DESFASE)break;
  }
  const local=global-lineStart;
  wordNodes.forEach((el,i)=>{el.classList.toggle("word-now",i===local);el.classList.toggle("word-past",i<local);el.classList.toggle("word-future",i>local);});
@@ -114,6 +132,7 @@ function loadWordTimes(){try{const saved=JSON.parse(localStorage.getItem(STORAGE
 function saveWordTimes(){localStorage.setItem(STORAGE_KEY,JSON.stringify(marked))}
 function updateSyncUI(){
  if(!syncMode)return;
+ const shift=$("desfase-control");if(shift)shift.value=String(DESFASE);
  $("sync-count").textContent=marked.length+" / "+allWords.length;
  $("sync-next").textContent=allWords[wordIndex]?.word||"¡Todas marcadas!";
  const output=$("sync-output");if(output)output.value="const JAZ_WORD_TIMES = "+JSON.stringify(marked,null,2)+";";
@@ -145,6 +164,8 @@ if(syncMode){
  $("sync-instruction").textContent="Inicia la canción y toca cualquier parte libre de la pantalla justo al escuchar cada palabra. Una marca por palabra.";
  const old=loadWordTimes();if(old.length){marked=old.slice();wordIndex=marked.length}
  $("sync-start").addEventListener("click",startOrPause);
+ $("desfase-control").addEventListener("input",e=>{const n=Number(e.target.value);if(Number.isFinite(n)){DESFASE=n;updateSyncUI();}});
+ 
  $("sync-undo").addEventListener("click",()=>{marked.pop();wordIndex=Math.max(0,wordIndex-1);saveWordTimes();updateSyncUI()});
  $("sync-reset").addEventListener("click",()=>{marked=[];wordIndex=0;saveWordTimes();audio.pause();audio.currentTime=0;started=false;$("play").innerHTML="▶ Comenzar";updateSyncUI()});
  $("sync-copy").addEventListener("click",async()=>{
