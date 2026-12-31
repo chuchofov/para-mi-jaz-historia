@@ -17,7 +17,7 @@ const lyrics=[
 
 // Ajuste global en segundos. Negativo = adelanta la aparición.
 const AJUSTE = -0.15;
-const WORD_TIMES = []; // Sustituye este arreglo por el resultado copiado desde ?sync.
+const WORD_TIMES = Array.isArray(window.JAZ_WORD_TIMES) ? window.JAZ_WORD_TIMES : [];
 const STORAGE_KEY = "jaz_word_sync_v1";
 const params = new URLSearchParams(location.search);
 const syncMode = params.has("sync");
@@ -80,14 +80,12 @@ function showLyric(i){
  h.style.animation="lyricIn .65s both";
 }
 function updateWordHighlight(t){
- if(!wordNodes.length)return;
- const line=lyrics[active];if(!line)return;
+ if(!wordNodes.length||active<0)return;
  const lineStart=lyrics.slice(0,active).reduce((n,x)=>n+plainWords(x.text).length,0);
- const valid=marked.length?marked:loadWordTimes();
- if(!valid.length)return;
  let global=-1;
- for(let i=lineStart;i<lineStart+wordNodes.length;i++){
-   if(valid[i] && t >= Number(valid[i].at)+AJUSTE)global=i;
+ for(let i=0;i<WORD_TIMES.length;i++){
+   if(Number.isFinite(Number(WORD_TIMES[i]?.at))&&t>=Number(WORD_TIMES[i].at)+AJUSTE)global=i;
+   else if(Number(WORD_TIMES[i]?.at)>t-AJUSTE)break;
  }
  const local=global-lineStart;
  wordNodes.forEach((el,i)=>el.classList.toggle("word-now",i===local));
@@ -97,10 +95,13 @@ function syncFrame(){
  $("meter").style.width=Math.min(100,t/60*100)+"%";
  $("time").textContent="00:"+String(Math.min(59,Math.floor(t))).padStart(2,"0");
  if(syncMode){updateSyncUI();return}
- const timings=loadWordTimes();
- if(timings.length){
-   const i=lyrics.findIndex(x=>t>=x.at&&t<x.end);
-   if(i!==active)showLyric(i);
+ if(WORD_TIMES.length>=allWords.length){
+   let global=-1;
+   for(let i=0;i<WORD_TIMES.length;i++){
+     if(t>=Number(WORD_TIMES[i].at)+AJUSTE)global=i;else break;
+   }
+   const lineIndex=global>=0?allWords[global].lineIndex:-1;
+   if(lineIndex!==active)showLyric(lineIndex);
    updateWordHighlight(t);
  }else{
    const i=lyrics.findIndex(x=>t>=x.at&&t<x.end);
@@ -109,12 +110,13 @@ function syncFrame(){
 }
 function frame(){syncFrame();rafId=requestAnimationFrame(frame)}
 function startFrame(){if(!rafId)rafId=requestAnimationFrame(frame)}
-function loadWordTimes(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");return Array.isArray(saved)&&saved.length?saved:WORD_TIMES}catch{return WORD_TIMES}}
+function loadWordTimes(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");return Array.isArray(saved)?saved:[]}catch{return []}}
 function saveWordTimes(){localStorage.setItem(STORAGE_KEY,JSON.stringify(marked))}
 function updateSyncUI(){
  if(!syncMode)return;
  $("sync-count").textContent=marked.length+" / "+allWords.length;
  $("sync-next").textContent=allWords[wordIndex]?.word||"¡Todas marcadas!";
+ const output=$("sync-output");if(output)output.value="const JAZ_WORD_TIMES = "+JSON.stringify(marked,null,2)+";";
 
  $("sync-start").textContent=started?(audio.paused?"Continuar canción":"Pausar canción"):"Iniciar marcación";
 }
@@ -148,7 +150,7 @@ if(syncMode){
  $("sync-copy").addEventListener("click",async()=>{
    const payload="const WORD_TIMES = "+JSON.stringify(marked,null,2)+";";
    try{await navigator.clipboard.writeText(payload);$("sync-status").textContent="¡Copiado! Pega WORD_TIMES en script.js."}
-   catch{$("sync-status").textContent="No se pudo copiar automáticamente. Selecciona y copia el resultado desde el mensaje."}
+   catch{$("sync-output").focus();$("sync-output").select();$("sync-status").textContent="Seleccioné el bloque; usa copiar para llevarte todos los tiempos."}
  });
  $("edit").addEventListener("pointerdown",e=>{if(e.target.closest(".sync-panel")||e.target.closest("button"))return;recordTap()});
  updateSyncUI();
