@@ -88,7 +88,7 @@ function updateWordHighlight(t){
    else if(Number(WORD_TIMES[i]?.at)>t-AJUSTE)break;
  }
  const local=global-lineStart;
- wordNodes.forEach((el,i)=>el.classList.toggle("word-now",i===local));
+ wordNodes.forEach((el,i)=>{el.classList.toggle("word-now",i===local);el.classList.toggle("word-past",i<local);el.classList.toggle("word-future",i>local);});
 }
 function syncFrame(){
  const t=audio.currentTime||0;
