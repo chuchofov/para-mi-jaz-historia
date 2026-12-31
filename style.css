@@ -56,3 +56,81 @@
 @keyframes heartsMeetRight{0%,15%{transform:translate(-50%,-50%) translateX(28px) scale(.8)}55%,75%{transform:translate(-50%,-50%) translateX(-10px) scale(1.12)}100%{transform:translate(-50%,-50%) translateX(28px) scale(.8)}}
 @keyframes strongHeartbeat{0%,100%{transform:scale(1)}12%{transform:scale(1.22)}24%{transform:scale(1)}38%{transform:scale(1.14)}52%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.intro-heart,.intro-heart:before,.intro .begin,.flame-person,.heart-pair i{animation:none!important}}
+
+
+/* Rediseño completo: amanecer cálido, encuentro y corazones que sanan. */
+:root{color-scheme:light;--white:#49383b;--pink:#d95d78;--lilac:#8c9fc8;--muted:#76646a}
+html,body{background:#f7e9dc;color:#49383b}
+.edit{background:linear-gradient(180deg,#f5d9c9 0%,#f8e9d8 43%,#d8e6e7 100%);color:#49383b}
+.backdrop{background:linear-gradient(180deg,#f9dfd0 0%,#f6e8db 45%,#cbdcdd 100%)}
+.aurora{filter:blur(58px);opacity:.34}
+.aurora-a{background:#f3a68d}.aurora-b{background:#a8c9d2}
+.moon{background:radial-gradient(circle at 35% 30%,#fffdf1,#f8d9b7 68%,#e6bca6);box-shadow:0 0 38px #fff4dc99,0 0 100px #f6c5a766}
+.star{background:#fff9e9;box-shadow:0 0 5px #fff}
+.rings{border-color:#fff9e988;box-shadow:0 0 0 35px #fff8e044,0 0 0 75px #fff8e033}
+.horizon{background:linear-gradient(160deg,#c9d9d2,#9eb9bd 76%);box-shadow:0 -20px 70px #fff7df88}
+.top{color:#68565a}.brand i{color:#d46d7e}
+.meter{background:#725d5d33}.meter span{background:linear-gradient(90deg,#e78b83,#8daeb9)}
+.centerpiece .halo{border-color:#fff8e8aa;box-shadow:0 0 28px #fff8e8aa,inset 0 0 24px #fff8e866}
+.centerpiece .halo:before,.centerpiece .halo:after{border-color:#fff8e899}
+.heart{color:#d96b7d;text-shadow:0 0 18px #fff9e9}
+.orbit-star{color:#fff8df}
+.pretitle{color:#956b6b}
+.lyrics h1{color:#59454a;text-shadow:0 3px 22px #fff8e8aa}
+.lyrics h1 em,.final h2 em,.intro h2 em{color:#c85d75}
+.lyric-line{background:linear-gradient(90deg,transparent,#d87b83,transparent)}
+.dedication{color:#8c6870}
+.sound{color:#806b6b}
+.equalizer i{background:#d66f83}
+.play,.begin{border:1px solid #fff9ed;background:linear-gradient(110deg,#f4c3ad,#e7b6bd 55%,#c5d9d8);color:#59454a;box-shadow:0 8px 28px #b77c7655}
+.footnote{color:#806f70}
+.intro,.final{background:linear-gradient(155deg,#fff4e6f7,#f7ddd4f7 55%,#d9e7e3f7);backdrop-filter:blur(16px);color:#59454a}
+.intro .intro-kicker{color:#a36f70}
+.intro>p:not(.intro-kicker){color:#80696a}
+.intro small{color:#927b79}
+.intro-heart{color:#d9637b;text-shadow:0 0 18px #e88a9a99,0 0 55px #f4b4a988}
+.intro-heart:before{border-color:#d9637b55}
+.final>p{color:#80696a}
+.final-note{color:#c85d75!important}
+.silhouette{display:none}
+.meeting-scene{position:absolute;z-index:1;left:0;right:0;bottom:8%;height:34%;pointer-events:none}
+.person{position:absolute;bottom:0;width:34px;height:104px;border-radius:48% 48% 10px 10px;background:linear-gradient(180deg,#8e6970,#665a67);filter:drop-shadow(0 7px 8px #637b7b33)}
+.person:before{content:"";position:absolute;width:30px;height:30px;left:2px;top:-25px;border-radius:50%;background:#b77e75;box-shadow:inset -5px -3px #95666b}
+.person:after{content:"";position:absolute;width:54px;height:13px;left:-10px;top:36px;border-radius:20px;background:#8e6970;transform:rotate(-24deg)}
+.person-a{left:calc(50% - 82px);transform:rotate(-5deg);background:linear-gradient(180deg,#78939a,#536c75)}
+.person-b{right:calc(50% - 82px);transform:rotate(5deg);background:linear-gradient(180deg,#c18a85,#926b75)}
+.person-a:after{transform:rotate(25deg);left:5px}
+.person-b:after{transform:rotate(-25deg);left:-24px}
+.wound-heart{position:absolute;z-index:2;top:26px;left:50%;font-style:normal;font-size:18px;color:#c95368;text-shadow:0 0 8px #fff4e9;transform:translateX(-50%)}
+.wound-heart:after{content:"";position:absolute;left:8px;top:-1px;width:2px;height:22px;background:#f7e9dc;transform:rotate(25deg);box-shadow:0 0 0 1px #c95368}
+.person-a{animation:approachA 5s ease-in-out infinite alternate}
+.person-b{animation:approachB 5s ease-in-out infinite alternate}
+.meeting-glow{position:absolute;left:50%;bottom:10px;width:150px;height:75px;transform:translateX(-50%);border-radius:50%;background:#fff0c9;filter:blur(28px);opacity:.6;animation:glowMeet 3s ease-in-out infinite alternate}
+.broken-heart{position:absolute;left:50%;top:6%;font-size:26px;color:#c95e74;transform:translateX(-50%);opacity:.72;animation:brokenFloat 3s ease-in-out infinite}
+.edit[data-scene="uncertain"] .person-a,.edit[data-scene="uncertain"] .person-b{animation-duration:4s}
+.edit[data-scene="hesitate"] .person-a{animation:hesitateA 2.6s ease-in-out infinite}
+.edit[data-scene="hesitate"] .person-b{animation:hesitateB 2.6s ease-in-out infinite}
+.edit[data-scene="warmth"] .person-a,.edit[data-scene="warmth"] .person-b{animation:embrace 2.4s ease-in-out infinite alternate}
+.edit[data-scene="follow"] .person-a,.edit[data-scene="follow"] .person-b{animation:walkTogether 1.3s ease-in-out infinite alternate}
+.edit[data-scene="guard"] .wound-heart{color:#a94e60}
+.edit[data-scene="guard"] .broken-heart{opacity:1;transform:translateX(-50%) rotate(-18deg) scale(1.3)}
+.edit[data-scene="rain"],.edit[data-scene="storm"]{background:linear-gradient(180deg,#aebfc4,#81979e 55%,#657c83)}
+.edit[data-scene="rain"] .backdrop,.edit[data-scene="storm"] .backdrop{background:linear-gradient(180deg,#b5c7ca,#81999f 60%,#607a80)}
+.edit[data-scene="rain"] .lyrics h1,.edit[data-scene="storm"] .lyrics h1{color:#fff7ee}
+.edit[data-scene="rain"] .pretitle,.edit[data-scene="storm"] .pretitle{color:#f7e8df}
+.edit[data-scene="rain"] .person,.edit[data-scene="storm"] .person{filter:drop-shadow(0 8px 12px #263c4444)}
+.edit[data-scene="guard"]{background:linear-gradient(180deg,#d8c9c4,#b8c9c7 65%,#9fb6b7)}
+.edit[data-scene="guard"] .backdrop{background:linear-gradient(180deg,#e5d4ca,#c4d3cf 70%,#a8c0c0)}
+.edit[data-scene="guard"] .lyrics h1{color:#57494c}
+.edit[data-scene="flame"] .scene-fx:before{background:radial-gradient(ellipse at 50% 78%,#f27d43c9 0%,#f7a34c99 25%,#f5bc6c44 50%,transparent 73%)}
+.edit[data-scene="flame"] .scene-fx:after{background:repeating-linear-gradient(0deg,transparent 0 18px,#f9a64c88 19px 24px,transparent 25px 39px)}
+@keyframes approachA{from{translate:-13px 0}to{translate:17px 0}}
+@keyframes approachB{from{translate:13px 0}to{translate:-17px 0}}
+@keyframes hesitateA{0%,100%{translate:0 0}50%{translate:9px -2px}}
+@keyframes hesitateB{0%,100%{translate:0 0}50%{translate:-9px -2px}}
+@keyframes embrace{to{translate:18px 0}}
+@keyframes walkTogether{to{translate:8px -3px}}
+@keyframes glowMeet{to{opacity:.95;transform:translateX(-50%) scale(1.2)}}
+@keyframes brokenFloat{50%{translate:0 -10px;rotate:8deg}}
+@media(max-height:700px){.meeting-scene{height:28%;bottom:7%}.person{transform:scale(.82);transform-origin:bottom}}
+@media(prefers-reduced-motion:reduce){.person-a,.person-b,.broken-heart,.meeting-glow{animation:none!important}}
