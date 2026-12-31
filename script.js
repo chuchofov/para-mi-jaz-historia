@@ -146,7 +146,7 @@ if(syncMode){
  $("sync-undo").addEventListener("click",()=>{marked.pop();wordIndex=Math.max(0,wordIndex-1);saveWordTimes();updateSyncUI()});
  $("sync-reset").addEventListener("click",()=>{marked=[];wordIndex=0;saveWordTimes();audio.pause();audio.currentTime=0;started=false;$("play").innerHTML="▶ Comenzar";updateSyncUI()});
  $("sync-copy").addEventListener("click",async()=>{
-   const payload="const AJUSTE = -0.15;\nconst WORD_TIMES = "+JSON.stringify(marked,null,2)+";";
+   const payload="const WORD_TIMES = "+JSON.stringify(marked,null,2)+";";
    try{await navigator.clipboard.writeText(payload);$("sync-status").textContent="¡Copiado! Pega WORD_TIMES en script.js."}
    catch{$("sync-status").textContent="No se pudo copiar automáticamente. Selecciona y copia el resultado desde el mensaje."}
  });
