@@ -17,6 +17,7 @@ const lyrics=[
 
 // Ajuste global en segundos. Negativo = adelanta la aparición.
 const AJUSTE = -0.15;
+const WORD_TIMES = []; // Sustituye este arreglo por el resultado copiado desde ?sync.
 const STORAGE_KEY = "jaz_word_sync_v1";
 const params = new URLSearchParams(location.search);
 const syncMode = params.has("sync");
@@ -108,7 +109,7 @@ function syncFrame(){
 }
 function frame(){syncFrame();rafId=requestAnimationFrame(frame)}
 function startFrame(){if(!rafId)rafId=requestAnimationFrame(frame)}
-function loadWordTimes(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
+function loadWordTimes(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");return Array.isArray(saved)&&saved.length?saved:WORD_TIMES}catch{return WORD_TIMES}}
 function saveWordTimes(){localStorage.setItem(STORAGE_KEY,JSON.stringify(marked))}
 function updateSyncUI(){
  if(!syncMode)return;
