@@ -10,8 +10,8 @@ const lyrics=[
  {at:36.1,end:42.1,text:"Y yo voy<br><em>por su cuerpo</em>",scene:"contour"},
  {at:42.1,end:49.5,text:"Y yo voy poco a poco<br><em>entendiendo</em>",scene:"understand"},
  {at:49.5,end:51.1,text:"Otra vez no…",scene:"guard"},
- {at:51.1,end:54.2,text:"Baby, no confío,<br><em>baby, no confío</em>",scene:"guard"},
- {at:54.2,end:57.1,text:"en esto del amor,<br>porque mucho antes…",scene:"rain"},
+ {at:51.1,end:54.2,text:"Baby, no confío,<br><em>baby, no confío</em><br>en esto del amor",scene:"guard"},
+ {at:54.2,end:57.1,text:"Porque mucho ante',<br><em>porque mucho ante'</em>",scene:"rain"},
  {at:57.1,end:60.1,text:"la he pasado mal,<br><em>de mal en peor.</em>",scene:"storm"}
 ];
 const $=id=>document.getElementById(id),audio=$("song");let active=-1,started=false;
