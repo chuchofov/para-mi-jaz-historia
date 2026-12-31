@@ -24,7 +24,7 @@ function buildWordTimes(){
    const words=plainWords(line.text);
    const start=Number(LINE_TIMES[lineIndex]);
    const next=Number(LINE_TIMES[lineIndex+1]);
-   const end=Number.isFinite(next)?next:(Number.isFinite(audio.duration)&&audio.duration>start?audio.duration:60.1);
+   const end=Number.isFinite(next)?next:60.1;
    const weights=words.map(w=>Math.max(1,w.replace(/[^\\p{L}\\p{N}]/gu,"").length));
    const total=weights.reduce((a,b)=>a+b,0)||1;
    let elapsed=0;
@@ -35,7 +35,7 @@ function buildWordTimes(){
  });
  return result;
 }
-let WORD_TIMES = buildWordTimes();
+let WORD_TIMES = [];
 const STORAGE_KEY = "jaz_word_sync_v1";
 const params = new URLSearchParams(location.search);
 const syncMode = params.has("sync");
