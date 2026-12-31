@@ -14,8 +14,14 @@ const lyrics=[
  {at:54.2,end:57.1,text:"Porque mucho ante',<br><em>porque mucho ante'</em>",scene:"rain"},
  {at:57.1,end:60.1,text:"la he pasado mal,<br><em>de mal en peor.</em>",scene:"storm"}
 ];
-const $=id=>document.getElementById(id),audio=$("song");let active=-1,started=false;
-function stars(){const box=$("stars");for(let i=0;i<58;i++){const s=document.createElement("i");s.className="star";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*82+"%";s.style.opacity=.15+Math.random()*.55;s.style.animationDelay=Math.random()*4+"s";box.appendChild(s)}}
+
+// Ajuste global en segundos. Negativo = adelanta la aparición.
+const AJUSTE = -0.15;
+const STORAGE_KEY = "jaz_word_sync_v1";
+const params = new URLSearchParams(location.search);
+const syncMode = params.has("sync");
+const $=id=>document.getElementById(id),audio=$("song");
+let active=-1,started=false,rafId=0,marked=[],wordNodes=[],wordIndex=0;
 const effectWords=[
  {key:"fuego",label:"FUEGO",cls:"fire"},
  {key:"latidos",label:"LATIDOS",cls:"beats"},
@@ -28,27 +34,126 @@ const effectWords=[
  {key:"mal",label:"MAL",cls:"hurt"},
  {key:"nuevo",label:"NUEVO",cls:"dawn"}
 ];
+function plainWords(text){return text.replace(/<[^>]*>/g," ").match(/[^\s]+/g)||[]}
+const allWords=lyrics.flatMap((line,lineIndex)=>plainWords(line.text).map((word,localIndex)=>({word:word.replace(/[.,!?…;:'"“”‘’]/g,""),lineIndex,localIndex})));
+function stars(){const box=$("stars");for(let i=0;i<58;i++){const s=document.createElement("i");s.className="star";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*82+"%";s.style.opacity=.15+Math.random()*.55;s.style.animationDelay=Math.random()*4+"s";box.appendChild(s)}}
 function triggerWordEffect(text){
  const plain=text.replace(/<[^>]*>/g," ").toLowerCase();
  const matches=effectWords.filter(x=>new RegExp("(^|[^a-záéíóúñ])"+x.key+"([^a-záéíóúñ]|$)","i").test(plain));
- const match=matches[0];
  const root=$("edit"),fx=$("edit-fx"),word=$("impact-word"),hearts=$("burst-hearts");
  root.classList.remove("has-word","fx-fire","fx-beats","fx-love","fx-laugh","fx-fear","fx-hurt","fx-dawn","screen-hit");
- if(!match){fx.classList.remove("active");word.textContent="";return}
+ if(!matches.length){fx.classList.remove("active");word.textContent="";return}
  void root.offsetWidth;
  root.classList.add("has-word",...matches.map(x=>"fx-"+x.cls));
  if(matches.some(x=>x.cls==="beats"))root.classList.add("screen-hit");
- word.textContent=match.label;
+ word.textContent=matches[0].label;
  fx.classList.remove("active");void fx.offsetWidth;fx.classList.add("active");
  hearts.innerHTML="";
- if(matches.some(x=>x.cls==="love")){
-   for(let n=0;n<12;n++){const heart=document.createElement("span");heart.textContent="♥";heart.style.setProperty("--angle",(n*30)+"deg");heart.style.setProperty("--delay",(n%4)*.08+"s");hearts.appendChild(heart)}
+ if(matches.some(x=>x.cls==="love"))for(let n=0;n<12;n++){
+   const heart=document.createElement("span");heart.textContent="♥";
+   heart.style.setProperty("--angle",(n*30)+"deg");
+   heart.style.setProperty("--delay",(n%4)*.08+"s");hearts.appendChild(heart);
  }
 }
-function showLyric(i){if(i===active)return;active=i;const h=$("lyric");h.style.animation="none";void h.offsetWidth;if(i<0){$("pretitle").textContent="UNA CANCIÓN, UN MOMENTO…";h.innerHTML="Hay canciones<br>que dicen lo que<br><em>uno siente.</em>";$("dedication").textContent="Para ti, Jaz.";$("edit").dataset.scene="intro";triggerWordEffect("")}else{h.innerHTML=lyrics[i].text;$("pretitle").textContent="PARA JAZ · ♡";$("dedication").textContent="";$("edit").dataset.scene=lyrics[i].scene;triggerWordEffect(lyrics[i].text)}h.style.animation="lyricIn .65s both"}
-function sync(){const t=audio.currentTime||0;$("meter").style.width=Math.min(100,t/60*100)+"%";$("time").textContent="00:"+String(Math.min(59,Math.floor(t))).padStart(2,"0");const i=lyrics.findIndex(x=>t>=x.at&&t<x.end);if(i!==active)showLyric(i)}
-async function start(){if(started)return;try{audio.currentTime=0;await audio.play();started=true;$("intro").classList.add("opening");$("edit").classList.add("playing");$("sound-label").textContent="REPRODUCIENDO";$("play").innerHTML="Ⅱ Pausar";showLyric(0);window.setTimeout(()=>$("intro").hidden=true,760)}catch(e){$("sound-label").textContent="TOCA PARA ACTIVAR EL AUDIO"}}
-$("begin").addEventListener("click",start);$("play").addEventListener("click",async()=>{if(!started){await start();return}if(audio.paused){await audio.play();$("play").innerHTML="Ⅱ Pausar";$("edit").classList.add("playing")}else{audio.pause();$("play").innerHTML="▶ Continuar";$("edit").classList.remove("playing")}});
-audio.addEventListener("timeupdate",sync);audio.addEventListener("ended",()=>{$("meter").style.width="100%";$("time").textContent="01:00";$("final").hidden=false;$("edit").classList.remove("playing");$("edit").dataset.scene="final"});
-$("replay").addEventListener("click",()=>{audio.pause();audio.currentTime=0;active=-1;$("final").hidden=true;$("intro").hidden=false;$("meter").style.width="0";$("time").textContent="00:00";$("play").innerHTML="▶ Comenzar";$("sound-label").textContent="ESCUCHA CON SONIDO";$("edit").classList.remove("playing");showLyric(-1);started=false});
-stars();showLyric(-1);
+function wrapWords(){
+ const h=$("lyric");wordNodes=[];
+ const walker=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ let local=0;
+ for(const node of nodes){
+   const parts=node.nodeValue.split(/(\s+)/);const frag=document.createDocumentFragment();
+   for(const part of parts){
+     if(!part){continue}
+     if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(part));continue}
+     const span=document.createElement("span");span.className="lyric-word";span.textContent=part;
+     span.dataset.local=String(local++);frag.appendChild(span);wordNodes.push(span);
+   }
+   node.parentNode.replaceChild(frag,node);
+ }
+}
+function showLyric(i){
+ if(i===active)return;active=i;
+ const h=$("lyric");h.style.animation="none";void h.offsetWidth;
+ if(i<0){$("pretitle").textContent="UNA CANCIÓN, UN MOMENTO…";h.innerHTML="Hay canciones<br>que dicen lo que<br><em>uno siente.</em>";$("dedication").textContent="Para ti, Jaz.";$("edit").dataset.scene="intro";triggerWordEffect("")}
+ else{h.innerHTML=lyrics[i].text;$("pretitle").textContent="PARA JAZ · ♡";$("dedication").textContent="";$("edit").dataset.scene=lyrics[i].scene;triggerWordEffect(lyrics[i].text);wrapWords()}
+ h.style.animation="lyricIn .65s both";
+}
+function updateWordHighlight(t){
+ if(!wordNodes.length)return;
+ const line=lyrics[active];if(!line)return;
+ const lineStart=lyrics.slice(0,active).reduce((n,x)=>n+plainWords(x.text).length,0);
+ const valid=marked.length?marked:loadWordTimes();
+ if(!valid.length)return;
+ let global=-1;
+ for(let i=lineStart;i<lineStart+wordNodes.length;i++){
+   if(valid[i] && t >= Number(valid[i].at)+AJUSTE)global=i;
+ }
+ const local=global-lineStart;
+ wordNodes.forEach((el,i)=>el.classList.toggle("word-now",i===local));
+}
+function syncFrame(){
+ const t=audio.currentTime||0;
+ $("meter").style.width=Math.min(100,t/60*100)+"%";
+ $("time").textContent="00:"+String(Math.min(59,Math.floor(t))).padStart(2,"0");
+ if(syncMode){updateSyncUI();return}
+ const timings=loadWordTimes();
+ if(timings.length){
+   const i=lyrics.findIndex(x=>t>=x.at&&t<x.end);
+   if(i!==active)showLyric(i);
+   updateWordHighlight(t);
+ }else{
+   const i=lyrics.findIndex(x=>t>=x.at&&t<x.end);
+   if(i!==active)showLyric(i);
+ }
+}
+function frame(){syncFrame();rafId=requestAnimationFrame(frame)}
+function startFrame(){if(!rafId)rafId=requestAnimationFrame(frame)}
+function loadWordTimes(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
+function saveWordTimes(){localStorage.setItem(STORAGE_KEY,JSON.stringify(marked))}
+function updateSyncUI(){
+ if(!syncMode)return;
+ $("sync-count").textContent=marked.length+" / "+allWords.length;
+ $("sync-next").textContent=allWords[wordIndex]?.word||"¡Todas marcadas!";
+ $("sync-status").textContent=audio.paused?"Audio en pausa · puedes continuar":"Escuchando · toca al cantar la palabra";
+ $("sync-start").textContent=started?(audio.paused?"Continuar canción":"Pausar canción"):"Iniciar marcación";
+}
+function recordTap(){
+ if(!syncMode||!started||audio.paused||wordIndex>=allWords.length)return;
+ marked.push({word:allWords[wordIndex].word,at:Number(audio.currentTime.toFixed(3))});
+ wordIndex++;saveWordTimes();updateSyncUI();
+ $("sync-status").textContent="Marcada: "+marked[marked.length-1].word;
+}
+async function startOrPause(){
+ if(!started){
+   try{audio.currentTime=0;await audio.play();started=true;$("intro").hidden=true;$("edit").classList.add("playing");$("sound-label").textContent="REPRODUCIENDO";$("play").innerHTML="Ⅱ Pausar";startFrame();updateSyncUI()}
+   catch(e){$("sync-status").textContent="No se pudo iniciar el audio. Toca de nuevo."}
+   return;
+ }
+ if(audio.paused){await audio.play();$("play").innerHTML="Ⅱ Pausar";$("edit").classList.add("playing")}
+ else{audio.pause();$("play").innerHTML="▶ Continuar";$("edit").classList.remove("playing")}
+ updateSyncUI();
+}
+$("begin").addEventListener("click",startOrPause);
+$("play").addEventListener("click",startOrPause);
+$("replay").addEventListener("click",()=>{audio.pause();audio.currentTime=0;active=-1;started=false;$("final").hidden=true;$("intro").hidden=false;$("meter").style.width="0";$("time").textContent="00:00";$("play").innerHTML="▶ Comenzar";$("sound-label").textContent="ESCUCHA CON SONIDO";$("edit").classList.remove("playing");showLyric(-1)});
+audio.addEventListener("ended",()=>{$("meter").style.width="100%";$("time").textContent="01:00";if(!syncMode)$("final").hidden=false;$("edit").classList.remove("playing");$("sync-status")&&($("sync-status").textContent="Canción terminada. Puedes copiar las marcas.")});
+if(syncMode){
+ $("sync-panel").hidden=false;$("intro").hidden=true;$("final").hidden=true;
+ $("sync-instruction").textContent="Inicia la canción y toca cualquier parte libre de la pantalla justo al escuchar cada palabra. Una marca por palabra.";
+ const old=loadWordTimes();if(old.length){marked=old.slice();wordIndex=marked.length}
+ $("sync-start").addEventListener("click",startOrPause);
+ $("sync-undo").addEventListener("click",()=>{marked.pop();wordIndex=Math.max(0,wordIndex-1);saveWordTimes();updateSyncUI()});
+ $("sync-reset").addEventListener("click",()=>{marked=[];wordIndex=0;saveWordTimes();audio.pause();audio.currentTime=0;started=false;$("play").innerHTML="▶ Comenzar";updateSyncUI()});
+ $("sync-copy").addEventListener("click",async()=>{
+   const payload="const AJUSTE = -0.15;\nconst WORD_TIMES = "+JSON.stringify(marked,null,2)+";";
+   try{await navigator.clipboard.writeText(payload);$("sync-status").textContent="¡Copiado! Pega WORD_TIMES en script.js."}
+   catch{$("sync-status").textContent="No se pudo copiar automáticamente. Selecciona y copia el resultado desde el mensaje."}
+ });
+ $("edit").addEventListener("pointerdown",e=>{if(e.target.closest(".sync-panel")||e.target.closest("button"))return;recordTap()});
+ updateSyncUI();
+}else{
+ $("sync-panel").hidden=true;
+ const saved=loadWordTimes();
+ if(saved.length)marked=saved;
+}
+stars();showLyric(-1);startFrame();
