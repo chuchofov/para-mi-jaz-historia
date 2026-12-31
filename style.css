@@ -134,3 +134,44 @@ html,body{background:#f7e9dc;color:#49383b}
 @keyframes brokenFloat{50%{translate:0 -10px;rotate:8deg}}
 @media(max-height:700px){.meeting-scene{height:28%;bottom:7%}.person{transform:scale(.82);transform-origin:bottom}}
 @media(prefers-reduced-motion:reduce){.person-a,.person-b,.broken-heart,.meeting-glow{animation:none!important}}
+
+
+/* Efectos de edit: palabra clave al centro, impactos y transiciones suaves. */
+.edit-fx{position:absolute;z-index:6;inset:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .18s ease}
+.edit-fx.active{opacity:1}
+.impact-word{position:absolute;left:50%;top:42%;width:94%;transform:translate(-50%,-50%) scale(.72);text-align:center;font:900 clamp(52px,15vw,88px)/.95 "DM Sans",sans-serif;letter-spacing:-3px;color:#fff;text-shadow:0 5px 0 #49383b35,0 0 18px currentColor,0 0 48px currentColor;opacity:0;white-space:nowrap}
+.edit-fx.active .impact-word{animation:impactPop .95s cubic-bezier(.16,.85,.25,1) both}
+.edit.has-word .lyrics{top:69%;min-height:110px;transform:translateY(-15%) scale(.86)}
+.edit.has-word .lyrics h1{font-size:clamp(22px,5.4vw,29px);line-height:1.15}
+.edit.has-word .centerpiece{opacity:.22;transform:translateX(-50%) scale(.72)}
+.edit.fx-fire .impact-word{color:#ff7b24;text-shadow:0 0 10px #fff0a6,0 0 28px #ff6a18,0 0 60px #e9320b}
+.edit.fx-fire .edit-fx:before{content:"";position:absolute;left:-10%;right:-10%;bottom:-8%;height:55%;background:radial-gradient(ellipse at 50% 100%,#ff6b21aa,transparent 65%),repeating-linear-gradient(75deg,transparent 0 23px,#ff9a3c55 24px 27px,transparent 28px 47px);filter:blur(5px);animation:fireRise 1.4s ease-out infinite alternate}
+.edit.fx-fire .embers{position:absolute;inset:35% 0 0;background:radial-gradient(circle,#ffcf77 0 2px,transparent 3px);background-size:37px 43px;animation:emberLift 2.2s linear infinite;opacity:.65}
+.edit.fx-love .impact-word{color:#d94d72;text-shadow:0 0 14px #fff,0 0 38px #ed6b92}
+.edit.fx-love .impact-word:before{content:"♥";position:absolute;z-index:-1;left:50%;top:50%;font-size:1.65em;color:#ee7994;opacity:.36;transform:translate(-50%,-47%);animation:giantHeart 1.05s ease-in-out infinite}
+.burst-hearts{position:absolute;left:50%;top:42%;width:1px;height:1px}
+.burst-hearts span{position:absolute;left:0;top:0;color:#e6537c;font-size:clamp(19px,5vw,29px);text-shadow:0 0 12px #fff;animation:heartBurst 1.35s ease-out var(--delay) both;transform:rotate(var(--angle)) translateY(0)}
+.edit.fx-laugh .impact-word{color:#ffe45e;text-shadow:0 0 12px #fff7b0,0 0 35px #ffbd24}
+.edit.fx-laugh .edit-fx:before{content:"✦  ✧   ✦";position:absolute;inset:25% 0;text-align:center;font-size:55px;letter-spacing:20px;color:#ffe66b;text-shadow:0 0 25px #ffcf3d;animation:sparkleBounce 1s ease-in-out infinite alternate}
+.edit.fx-fear{background:linear-gradient(180deg,#38404a,#202a34 70%,#17212a)}
+.edit.fx-fear .impact-word{color:#e9edf4;text-shadow:0 0 12px #8ca3b8;animation:fearShake .42s ease-in-out 2 both}
+.edit.fx-beats .impact-word{color:#fff0f3;text-shadow:0 0 18px #ed6a88,0 0 46px #df4e72}
+.edit.screen-hit{animation:screenHeartbeat .8s ease-out 1}
+.edit.fx-hurt{background:linear-gradient(180deg,#a8c1cf,#708c9c 62%,#526f80)}
+.edit.fx-hurt .impact-word{color:#f4fbff;text-shadow:0 0 14px #7cb3d1,0 0 34px #426d88;animation:fallWord 1s cubic-bezier(.3,.7,.3,1) both}
+.edit.fx-hurt .edit-fx:before{content:"";position:absolute;inset:-20% 0;background:repeating-linear-gradient(105deg,transparent 0 24px,#eaf8ff66 25px,#eaf8ff66 26px,transparent 27px 48px);animation:rainFall .9s linear infinite;opacity:.65}
+.edit.fx-dawn .impact-word{color:#fff;text-shadow:0 0 20px #fff,0 0 50px #ffe4a1}
+.edit.fx-dawn .fx-flash{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#fffbdc 0%,#fff9 18%,#fff0 66%);animation:dawnFlash 1.15s ease-out both}
+@keyframes impactPop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.45)}18%{opacity:1;transform:translate(-50%,-50%) scale(.94)}34%{transform:translate(-50%,-50%) scale(1.05)}52%,82%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
+@keyframes giantHeart{50%{transform:translate(-50%,-47%) scale(1.14);opacity:.58}}
+@keyframes heartBurst{0%{opacity:0;transform:rotate(var(--angle)) translateY(0) scale(.25)}18%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-125px) scale(1.2)}}
+@keyframes fireRise{to{transform:translateY(-18px);filter:blur(10px);opacity:.8}}
+@keyframes emberLift{to{background-position:0 -86px}}
+@keyframes sparkleBounce{to{transform:translateY(-12px) scale(1.08);opacity:.7}}
+@keyframes fearShake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 4px),-50%)}75%{transform:translate(calc(-50% + 4px),-50%)}}
+@keyframes screenHeartbeat{0%,100%{transform:scale(1)}18%{transform:scale(1.045)}37%{transform:scale(1)}55%{transform:scale(1.03)}72%{transform:scale(1)}}
+@keyframes fallWord{0%{opacity:0;transform:translate(-50%,-95%)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,25%)}}
+@keyframes rainFall{to{transform:translate(-18px,48px)}}
+@keyframes dawnFlash{0%{opacity:0}25%{opacity:.95}100%{opacity:0}}
+@media(max-height:700px){.impact-word{top:38%;font-size:clamp(48px,13vw,72px)}.edit.has-word .lyrics{top:68%}}
+@media(prefers-reduced-motion:reduce){.edit-fx *,.edit.screen-hit{animation-duration:.01ms!important;animation-iteration-count:1!important}}
