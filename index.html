@@ -50,6 +50,22 @@
     <p class="final-note">Con cariño, Jesús. ♡</p>
     <button id="replay" class="begin" type="button">Volver a escuchar ↻</button>
   </div>
+  <section class="sync-panel" id="sync-panel" hidden>
+    <div class="sync-card">
+      <p class="sync-kicker">MODO DE CALIBRACIÓN · ?sync</p>
+      <h2>Marca cada palabra</h2>
+      <p id="sync-instruction">Pulsa iniciar y toca la pantalla justo cuando escuches cada palabra.</p>
+      <div class="sync-progress"><span id="sync-count">0 / 0</span><span id="sync-next">Preparado</span></div>
+      <div class="sync-actions">
+        <button type="button" id="sync-start">Iniciar marcación</button>
+        <button type="button" id="sync-undo">Borrar última</button>
+        <button type="button" id="sync-reset">Reiniciar</button>
+        <button type="button" id="sync-copy">Copiar resultado</button>
+      </div>
+      <p class="sync-help">Durante la canción, toca cualquier zona libre de la pantalla al escuchar cada palabra. Puedes pausar y continuar.</p>
+      <p id="sync-status" aria-live="polite"></p>
+    </div>
+  </section>
   <audio id="song" src="cancion_github.mp3" preload="auto"></audio>
 </main>
 <script src="script.js"></script>
