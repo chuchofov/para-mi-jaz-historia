@@ -212,3 +212,28 @@ html,body{background:#f7e9dc;color:#49383b}
 .lyric-word.word-future{opacity:0;transform:translateY(9px) scale(.94);filter:blur(2px)}.lyric-word.word-past{opacity:.9;filter:none}.lyric-word.word-now{opacity:1;filter:none}
 
 #desfase-control{display:block;width:100%;margin:0 0 12px;padding:11px 13px;border:1px solid #e4c6c7;border-radius:12px;background:#fffaf3;color:#59454a;font:700 14px "DM Sans",sans-serif;text-align:center}
+
+
+/* Final romántico: se acercan, se abrazan y se besan al cierre de la canción. */
+.meeting-scene .kiss-heart{position:absolute;left:50%;bottom:66%;font-size:0;color:#d94f70;opacity:0;transform:translateX(-50%) scale(.2);text-shadow:0 0 12px #fff8e8,0 0 30px #ed7690;z-index:4}
+.edit.romance-embrace .person-a{animation:finalApproachA 1.35s cubic-bezier(.2,.8,.2,1) both!important}
+.edit.romance-embrace .person-b{animation:finalApproachB 1.35s cubic-bezier(.2,.8,.2,1) both!important}
+.edit.romance-embrace .meeting-glow{animation:finalGlow .9s ease-in-out infinite alternate}
+.edit.romance-embrace .broken-heart{opacity:0;transition:opacity .4s}
+.edit.romance-embrace .wound-heart{opacity:0;transition:opacity .3s}
+.edit.romance-embrace .centerpiece .heart{animation:finalHeartbeat .72s ease-in-out infinite;color:#d94f70;text-shadow:0 0 22px #f47d9b,0 0 55px #f47d9b}
+.edit.romance-kiss .person-a{animation:finalKissA .8s ease-in-out both!important}
+.edit.romance-kiss .person-b{animation:finalKissB .8s ease-in-out both!important}
+.edit.romance-kiss .person-a:after{transform:rotate(-8deg) translate(7px,-2px)}
+.edit.romance-kiss .person-b:after{transform:rotate(8deg) translate(-7px,-2px)}
+.edit.romance-kiss .kiss-heart{animation:kissPop 1.5s ease-out infinite}
+.edit.romance-kiss .centerpiece .heart{animation:finalHeartbeat .48s ease-in-out infinite;color:#d94f70;text-shadow:0 0 28px #f47d9b,0 0 70px #f47d9b}
+.edit.romance-kiss .meeting-glow{opacity:1;filter:blur(34px);background:#f18a9c;animation:finalGlow .45s ease-in-out infinite alternate}
+@keyframes finalApproachA{to{translate:42px -2px;rotate:7deg}}
+@keyframes finalApproachB{to{translate:-42px -2px;rotate:-7deg}}
+@keyframes finalKissA{0%{translate:42px -2px;rotate:7deg}100%{translate:48px -5px;rotate:12deg}}
+@keyframes finalKissB{0%{translate:-42px -2px;rotate:-7deg}100%{translate:-48px -5px;rotate:-12deg}}
+@keyframes finalGlow{to{opacity:1;transform:translateX(-50%) scale(1.35)}}
+@keyframes finalHeartbeat{0%,100%{transform:scale(1)}18%{transform:scale(1.22)}36%{transform:scale(1)}55%{transform:scale(1.14)}72%{transform:scale(1)}}
+@keyframes kissPop{0%{opacity:0;transform:translateX(-50%) translateY(8px) scale(.2)}22%{opacity:1;transform:translateX(-50%) translateY(-10px) scale(1.35)}65%{opacity:.9;transform:translateX(-50%) translateY(-27px) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-45px) scale(.65)}}
+@media(prefers-reduced-motion:reduce){.edit.romance-embrace .person-a,.edit.romance-embrace .person-b,.edit.romance-kiss .person-a,.edit.romance-kiss .person-b,.edit.romance-kiss .kiss-heart{animation:none!important}}
